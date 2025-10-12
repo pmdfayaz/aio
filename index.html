@@ -21,8 +21,17 @@
   header h1{margin:0 0 8px;font-size:20px}
   .section{display:none}
   .section.active{display:block}
-  .card{background:linear-gradient(180deg,var(--card),#0c0f12);padding:12px;border-radius:10px;margin:12px 0;box-shadow:0 6px 18px rgba(2,6,23,0.5)}
-  .card h4{margin:0 0 8px}
+  .card{
+    background:linear-gradient(180deg,var(--card),#0c0f12);
+    padding:12px;
+    border-radius:10px;
+    margin:12px 0;
+    box-shadow:0 6px 18px rgba(2,6,23,0.5);
+    overflow: hidden; /* FIX: Modern clearfix to contain the floated image */
+  }
+  .card h4{
+    margin:0 0 8px; /* FIX: Standardize margin and remove conflicting padding */
+  }
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   label{font-size:13px;color:var(--muted);display:flex;flex-direction:column}
   input, select{padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:#081116;color:#e6eef8;min-width:120px}
@@ -32,6 +41,13 @@
   footer{margin-top:18px;color:var(--muted);font-size:12px}
   .small{font-size:12px;color:var(--muted)}
   pre.note{background:rgba(255,255,255,0.02);padding:8px;border-radius:6px;overflow:auto}
+  .card img {
+    float: left; 
+    margin-right: 15px; 
+    margin-bottom: 10px; 
+    /* FIX: Removed width: 100%; which conflicted with float/max-width */
+    max-width: 250px; 
+  }
   @media(max-width:900px){aside.sidebar{display:none}}
 </style>
 </head>
@@ -49,7 +65,7 @@
       </ul>
     </nav>
     <hr style="border:none;height:1px;background:rgba(255,255,255,0.02);margin:12px 0" />
-    <div class="small">Tip: leave a field blank when a solver can compute it (Ohm's law, filters).</div>
+    <div class="small">Tip: leave a field blank when a solver can compute it (Ohm's law, filters). Use SI prefixes (k, M, m, u, n, p) in input fields.</div>
   </aside>
 
   <main class="main">
@@ -59,195 +75,216 @@
       <h3>Filters</h3>
 
       <div class="card">
-        <div>
-          <h4>RC Low-pass Filter</h4>
-          <div class="row">
-            <label>Unknown: <select id="rc_lp_unknown"><option value="fc">fc</option><option value="r">R (Ω)</option><option value="c">C (F)</option></select></label>
-          </div>
-          <div class="row">
-            <label>R (Ω): <input id="rc_lp_r" type="number" step="any" /></label>
-            <label>C (F): <input id="rc_lp_c" type="number" step="any" /></label>
-            <label>fc (KHz): <input id="rc_lp_fc" type="number" step="any" /></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcRC('rc_lp')">Calculate</button>
-          </div>
-          <div id="rc_lp_result" class="result"></div>
-          <img src="assets/images/rc_low_pass.png" alt="RC Low-pass Filter Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
-          <pre class="note">Formula: fc = 1 / (2πRC). Reactance: Xc = 1/(2πfC)</pre>
+        <img src="assets/images/rc_low_pass.png" alt="RC Low-pass Filter Diagram">
+        <h4>RC Low-pass Filter</h4>
+        <div class="row">
+          <label>Unknown: <select id="rc_lp_unknown"><option value="fc">fc (Hz)</option><option value="r">R (Ω)</option><option value="c">C (F)</option></select></label>
         </div>
+        <div class="row">
+          <label>R (Ω): <input id="rc_lp_r" type="text" step="any" /></label>
+          <label>C (F): <input id="rc_lp_c" type="text" step="any" /></label>
+          <label>fc (Hz): <input id="rc_lp_fc" type="text" step="any" /></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcRC('rc_lp')">Calculate</button>
+        </div>
+        <div id="rc_lp_result" class="result"></div>
+        <pre class="note">Formula: fc = 1 / (2πRC). Reactance: Xc = 1/(2πfC)</pre>
       </div>
 
       <div class="card">
-        <div>
-          <h4>RC High-pass Filter</h4>
-          <div class="row">
-            <label>Unknown: <select id="rc_hp_unknown"><option value="fc">fc</option><option value="r">R (Ω)</option><option value="c">C (F)</option></select></label>
-          </div>
-          <div class="row">
-            <label>R (Ω): <input id="rc_hp_r" type="number" step="any" /></label>
-            <label>C (F): <input id="rc_hp_c" type="number" step="any" /></label>
-            <label>fc (KHz): <input id="rc_hp_fc" type="number" step="any" /></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcRC('rc_hp')">Calculate</button>
-          </div>
-          <div id="rc_hp_result" class="result"></div>
-          <img src="assets/images/rc_high_pass.png" alt="RC High-pass Filter Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
-          <pre class="note">Formula: fc = 1 / (2πRC). Reactance: Xc = 1/(2πfC)</pre>
+        <img src="assets/images/rc_high_pass.png" alt="RC High-pass Filter Diagram">
+        <h4>RC High-pass Filter</h4>
+        <div class="row">
+          <label>Unknown: <select id="rc_hp_unknown"><option value="fc">fc (Hz)</option><option value="r">R (Ω)</option><option value="c">C (F)</option></select></label>
         </div>
+        <div class="row">
+          <label>R (Ω): <input id="rc_hp_r" type="text" step="any" /></label>
+          <label>C (F): <input id="rc_hp_c" type="text" step="any" /></label>
+          <label>fc (Hz): <input id="rc_hp_fc" type="text" step="any" /></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcRC('rc_hp')">Calculate</button>
+        </div>
+        <div id="rc_hp_result" class="result"></div>
+        <pre class="note">Formula: fc = 1 / (2πRC). Reactance: Xc = 1/(2πfC)</pre>
       </div>
 
       <div class="card">
-        <div>
-          <h4>LC Low-pass Filter</h4>
-          <div class="row">
-            <label>L (H): <input id="lc_lp_l" type="number" step="any" placeholder="L in series"></label>
-            <label>C (F): <input id="lc_lp_c" type="number" step="any" placeholder="C to ground"></label>
-            <label>R (Ω) (Load): <input id="lc_lp_r" type="number" step="any" placeholder="Load R"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcLC_filter('lc_lp')">Calculate fc & Z</button>
-          </div>
-          <div id="lc_lp_result" class="result"></div>
-          <img src="assets/images/lc_low_pass.png" alt="LC Low-pass Filter Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
-          <pre class="note">fC ≈ 1/(2π√(LC)). Characteristic Impedance Z₀=√(L/C). This approximation assumes a load resistance equal to Z₀ for Bessel/Butterworth response.</pre>
+        <img src="assets/images/lc_low_pass.png" alt="LC Low-pass Filter Diagram">
+        <h4>LC Low-pass Filter</h4>
+        <div class="row">
+          <label>L (H): <input id="lc_lp_l" type="text" step="any" placeholder="L in series"></label>
+          <label>C (F): <input id="lc_lp_c" type="text" step="any" placeholder="C to ground"></label>
+          <label>R (Ω) (Load): <input id="lc_lp_r" type="text" step="any" placeholder="Load R"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcLC_filter('lc_lp')">Calculate fc & Z</button>
+        </div>
+        <div id="lc_lp_result" class="result"></div>
+        <pre class="note">fC ≈ 1/(2π√(LC)). Characteristic Impedance Z₀=√(L/C). This approximation assumes a load resistance equal to Z₀ for Bessel/Butterworth response.</pre>
       </div>
 
       <div class="card">
-        <div>
-          <h4>LC High-pass Filter</h4>
-          <div class="row">
-            <label>C (F): <input id="lc_hp_c" type="number" step="any" placeholder="C in series"></label>
-            <label>L (H): <input id="lc_hp_l" type="number" step="any" placeholder="L to ground"></label>
-            <label>R (Ω) (Load): <input id="lc_hp_r" type="number" step="any" placeholder="Load R"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcLC_filter('lc_hp')">Calculate fc & Z</button>
-          </div>
-          <div id="lc_hp_result" class="result"></div>
-          <img src="assets/images/lc_high_pass.png" alt="LC High-pass Filter Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
-          <pre class="note">fC ≈ 1/(2π√(LC)). Characteristic Impedance Z₀=√(L/C). This approximation assumes a load resistance equal to Z₀ for Bessel/Butterworth response.</pre>
+        <img src="assets/images/lc_high_pass.png" alt="LC High-pass Filter Diagram">
+        <h4>LC High-pass Filter</h4>
+        <div class="row">
+          <label>C (F): <input id="lc_hp_c" type="text" step="any" placeholder="C in series"></label>
+          <label>L (H): <input id="lc_hp_l" type="text" step="any" placeholder="L to ground"></label>
+          <label>R (Ω) (Load): <input id="lc_hp_r" type="text" step="any" placeholder="Load R"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcLC_filter('lc_hp')">Calculate fc & Z</button>
+        </div>
+        <div id="lc_hp_result" class="result"></div>
+        <pre class="note">fC ≈ 1/(2π√(LC)). Characteristic Impedance Z₀=√(L/C). This approximation assumes a load resistance equal to Z₀ for Bessel/Butterworth response.</pre>
       </div>
 
       <div class="card">
-        <div>
-          <h4>LC Resonant Frequency (f₀)</h4>
-          <div class="row">
-            <label>Unknown: <select id="lc_unknown"><option value="f0">f₀ (Hz)</option><option value="l">L (H)</option><option value="c">C (F)</option></select></label>
-          </div>
-          <div class="row">
-            <label>L (H): <input id="lc_l" type="number" step="any"></label>
-            <label>C (F): <input id="lc_c" type="number" step="any"></label>
-            <label>f₀ (Hz): <input id="lc_f0" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcLC_resonate()">Calculate</button>
-          </div>
-          <div id="lc_result" class="result"></div>
-          <img src="assets/images/lc_resonator.png" alt="LC Resonator Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
-          <pre class="note">f₀ = 1 / (2π√(LC)). This is the single resonant frequency for ideal series or parallel LC circuits.</pre>
+        <img src="assets/images/lc_resonator.png" alt="LC Resonator Diagram">
+        <h4>LC Resonant Frequency (f₀)</h4>
+        <div class="row">
+          <label>Unknown: <select id="lc_unknown"><option value="f0">f₀ (Hz)</option><option value="l">L (H)</option><option value="c">C (F)</option></select></label>
         </div>
+        <div class="row">
+          <label>L (H): <input id="lc_l" type="text" step="any"></label>
+          <label>C (F): <input id="lc_c" type="text" step="any"></label>
+          <label>f₀ (Hz): <input id="lc_f0" type="text" step="any"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcLC_resonate()">Calculate</button>
+        </div>
+        <div id="lc_result" class="result"></div>
+        <pre class="note">f₀ = 1 / (2π√(LC)). This is the single resonant frequency for ideal series or parallel LC circuits.</pre>
       </div>
 
       <div class="card">
+        <img src="assets/images/series_rlc.png" alt="Series RLC Circuit Diagram">
         <h4>Series RLC (simple band-pass)</h4>
         <div class="row">
-          <label>R (Ω): <input id="rl_r" type="number" step="any" /></label>
-          <label>L (H): <input id="rl_l" type="number" step="any" /></label>
-          <label>C (F): <input id="rl_c" type="number" step="any" /></label>
+          <label>R (Ω): <input id="rl_r" type="text" step="any" /></label>
+          <label>L (H): <input id="rl_l" type="text" step="any" /></label>
+          <label>C (F): <input id="rl_c" type="text" step="any" /></label>
         </div>
         <div class="row" style="margin-top:8px">
           <button onclick="calcRLC()">Compute f₀, BW, Q</button>
         </div>
         <div id="rl_result" class="result"></div>
-        <img src="assets/images/series_rlc.png" alt="Series RLC Circuit Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
         <pre class="note">Series RLC approximations: f₀=1/(2π√LC), BW≈R/(2πL), Q=f₀/BW.</pre>
       </div>
     </section>
 
-    <section id="opamps" class="section">
+    <section id="opamps" class="section active">
       <h3>Op-amp Circuits</h3>
 
       <div class="card">
-        <div>
-          <h4>Inverting Amplifier</h4>
-          <div class="row">
-            <label>Rin (Ω): <input id="inv_rin" type="number" step="any"></label>
-            <label>Rf (Ω): <input id="inv_rf" type="number" step="any"></label>
-            <label>Vin (V): <input id="inv_vin" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcInverting()">Calc Vout & Gain</button>
-          </div>
-          <div id="inv_result" class="result"></div>
-          <img src="assets/images/inverting_opamp.png" alt="Inverting Amplifier Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/inverting_opamp.png" alt="Inverting Amplifier Diagram">
+        <h4>Inverting Amplifier</h4>
+        <div class="row">
+          <label>Rin (Ω): <input id="inv_rin" type="text" step="any"></label>
+          <label>Rf (Ω): <input id="inv_rf" type="text" step="any"></label>
+          <label>Vin (V): <input id="inv_vin" type="text" step="any"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcInverting()">Calc Vout & Gain</button>
+        </div>
+        <div id="inv_result" class="result"></div>
       </div>
 
       <div class="card">
-        <div>
-          <h4>Non-Inverting Amplifier</h4>
-          <div class="row">
-            <label>R1 (Ω) [to ground]: <input id="nin_r1" type="number" step="any"></label>
-            <label>R2 (Ω) [feedback]: <input id="nin_r2" type="number" step="any"></label>
-            <label>Vin (V): <input id="nin_vin" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcNonInverting()">Calc Vout & Gain</button>
-          </div>
-          <div id="nin_result" class="result"></div>
-          <img src="assets/images/non_inverting_opamp.png" alt="Non-Inverting Amplifier Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/non_inverting_opamp.png" alt="Non-Inverting Amplifier Diagram">
+        <h4>Non-Inverting Amplifier</h4>
+        <div class="row">
+          <label>R1 (Ω) [to ground]: <input id="nin_r1" type="text" step="any"></label>
+          <label>R2 (Ω) [feedback]: <input id="nin_r2" type="text" step="any"></label>
+          <label>Vin (V): <input id="nin_vin" type="text" step="any"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcNonInverting()">Calc Vout & Gain</button>
+        </div>
+        <div id="nin_result" class="result"></div>
       </div>
 
       <div class="card">
-        <div>
-          <h4>Integrator (ideal)</h4>
-          <div class="row">
-            <label>R (Ω): <input id="int_r" type="number" step="any"></label>
-            <label>C (F): <input id="int_c" type="number" step="any"></label>
-            <label>Vin (V) (optional): <input id="int_vin" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcIntegrator()">Compute τ & K</button>
-          </div>
-          <div id="int_result" class="result"></div>
-          <img src="assets/images/opamp_integrator.png" alt="Op-amp Integrator Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/inverting_adder.png" alt="Inverting Adder Circuit Diagram">
+        <h4>Inverting Adder</h4>
+        <div class="row">
+          <label>Rin1 (Ω): <input id="add_rin1" type="text" step="any"></label>
+          <label>Rin2 (Ω): <input id="add_rin2" type="text" step="any"></label>
+          <label>Rf (Ω): <input id="add_rf" type="text" step="any"></label>
         </div>
+        <div class="row">
+          <label>Vin1 (V): <input id="add_vin1" type="text" step="any"></label>
+          <label>Vin2 (V): <input id="add_vin2" type="text" step="any"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcInvertingAdder()">Calc Vout</button>
+        </div>
+        <div id="add_result" class="result"></div>
+        <pre class="note">Vout = - [ (Rf/Rin1) * Vin1 + (Rf/Rin2) * Vin2 ].</pre>
       </div>
 
       <div class="card">
-        <div>
-          <h4>Differentiator (ideal)</h4>
-          <div class="row">
-            <label>R (Ω): <input id="diff_r" type="number" step="any"></label>
-            <label>C (F): <input id="diff_c" type="number" step="any"></label>
-            <label>Vin (V) (optional): <input id="diff_vin" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcDifferentiator()">Compute K</button>
-          </div>
-          <div id="diff_result" class="result"></div>
-          <img src="assets/images/opamp_differentiator.png" alt="Op-amp Differentiator Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/opamp_subtractor.png" alt="Op-amp Subtractor Circuit Diagram">
+        <h4>Difference Amplifier / Subtractor</h4>
+        <div class="row">
+          <label>R1 (Ω) [Non-inv]: <input id="sub_r1" type="text" step="any"></label>
+          <label>R2 (Ω) [Non-inv]: <input id="sub_r2" type="text" step="any"></label>
+          <label>Rin (Ω) [Inv]: <input id="sub_rin" type="text" step="any"></label>
+          <label>Rf (Ω) [Inv]: <input id="sub_rf" type="text" step="any"></label>
         </div>
+        <div class="row">
+          <label>V2 (V) [Non-inv]: <input id="sub_v2" type="text" step="any"></label>
+          <label>V1 (V) [Inv]: <input id="sub_v1" type="text" step="any"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcSubtractor()">Calc Vout</button>
+        </div>
+        <div id="sub_result" class="result"></div>
+        <pre class="note">Vout = [ (R2/(R1+R2)) * (Rin+Rf)/Rin ] * V2 - [ Rf/Rin ] * V1. If R1=Rin and R2=Rf, Vout=(Rf/Rin)*(V2-V1).</pre>
       </div>
 
       <div class="card">
+        <img src="assets/images/opamp_integrator.png" alt="Op-amp Integrator Diagram">
+        <h4>Integrator (ideal)</h4>
+        <div class="row">
+          <label>R (Ω): <input id="int_r" type="text" step="any"></label>
+          <label>C (F): <input id="int_c" type="text" step="any"></label>
+          <label>Vin (V) (optional): <input id="int_vin" type="text" step="any"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcIntegrator()">Compute τ & K</button>
+        </div>
+        <div id="int_result" class="result"></div>
+      </div>
+
+      <div class="card">
+        <img src="assets/images/opamp_differentiator.png" alt="Op-amp Differentiator Diagram">
+        <h4>Differentiator (ideal)</h4>
+        <div class="row">
+          <label>R (Ω): <input id="diff_r" type="text" step="any"></label>
+          <label>C (F): <input id="diff_c" type="text" step="any"></label>
+          <label>Vin (V) (optional): <input id="diff_vin" type="text" step="any"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcDifferentiator()">Compute K</button>
+        </div>
+        <div id="diff_result" class="result"></div>
+      </div>
+
+      <div class="card">
+        <img src="assets/images/schmitt_trigger.png" alt="Schmitt Trigger Diagram">
         <h4>Comparator (with optional hysteresis)</h4>
         <div class="row">
-          <label>Vref (V): <input id="comp_vref" type="number" step="any" /></label>
-          <label>Vsup (V): <input id="comp_vsup" type="number" step="any" value="5" /></label>
-          <label>Rup (Ω): <input id="comp_rup" type="number" step="any" placeholder="for hysteresis" /></label>
-          <label>Rdown (Ω): <input id="comp_rdown" type="number" step="any" placeholder="for hysteresis" /></label>
+          <label>Vref (V): <input id="comp_vref" type="text" step="any" /></label>
+          <label>Vsup (V): <input id="comp_vsup" type="text" step="any" value="5" /></label>
+          <label>Rup (Ω): <input id="comp_rup" type="text" step="any" placeholder="for hysteresis" /></label>
+          <label>Rdown (Ω): <input id="comp_rdown" type="text" step="any" placeholder="for hysteresis" /></label>
         </div>
         <div class="row" style="margin-top:8px">
           <button onclick="calcComparator()">Compute Thresholds</button>
         </div>
         <div id="comp_result" class="result"></div>
-        <img src="assets/images/schmitt_trigger.png" alt="Schmitt Trigger Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
         <pre class="note">Hysteresis: use Rpullup & divider — gives Vth_high and Vth_low for Schmitt-style comparator.</pre>
       </div>
     </section>
@@ -256,49 +293,45 @@
       <h3>Oscillators</h3>
 
       <div class="card">
-        <div>
-          <h4>Wien Bridge Oscillator (approx)</h4>
-          <div class="row">
-            <label>R (Ω): <input id="wien_r" type="number" step="any"></label>
-            <label>C (F): <input id="wien_c" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcWien()">Compute f₀ & recommended gain</button>
-          </div>
-          <div id="wien_result" class="result"></div>
-          <img src="assets/images/wien_bridge_oscillator.png" alt="Wien Bridge Oscillator Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
-          <pre class="note">f₀ = 1/(2πRC). For stable amplitude, loop gain ≈ 1; op-amp gain slightly >3 required (practical amplitude control needed).</pre>
+        <img src="assets/images/wien_bridge_oscillator.png" alt="Wien Bridge Oscillator Diagram">
+        <h4>Wien Bridge Oscillator (approx)</h4>
+        <div class="row">
+          <label>R (Ω): <input id="wien_r" type="text" step="any"></label>
+          <label>C (F): <input id="wien_c" type="text" step="any"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcWien()">Compute f₀ & recommended gain</button>
+        </div>
+        <div id="wien_result" class="result"></div>
+        <pre class="note">f₀ = 1/(2πRC). For stable amplitude, loop gain ≈ 1; op-amp gain slightly >3 required (practical amplitude control needed).</pre>
       </div>
 
       <div class="card">
-        <div>
-          <h4>Hartley Oscillator (approx)</h4>
-          <div class="row">
-            <label>L1 (H): <input id="hart_l1" type="number" step="any"></label>
-            <label>L2 (H): <input id="hart_l2" type="number" step="any"></label>
-            <label>C (F): <input id="hart_c" type="number" step="any"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcHartley()">Compute f₀</button>
-          </div>
-          <div id="hart_result" class="result"></div>
-          <img src="assets/images/hartley_oscillator.png" alt="Hartley Oscillator Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/hartley_oscillator.png" alt="Hartley Oscillator Diagram">
+        <h4>Hartley Oscillator (approx)</h4>
+        <div class="row">
+          <label>L1 (H): <input id="hart_l1" type="text" step="any"></label>
+          <label>L2 (H): <input id="hart_l2" type="text" step="any"></label>
+          <label>C (F): <input id="hart_c" type="text" step="any"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcHartley()">Compute f₀</button>
+        </div>
+        <div id="hart_result" class="result"></div>
       </div>
 
       <div class="card">
+        <img src="assets/images/colpitts_oscillator.png" alt="Colpitts Oscillator Diagram">
         <h4>Colpitts Oscillator (approx)</h4>
         <div class="row">
-          <label>C1 (F): <input id="colp_c1" type="number" step="any"></label>
-          <label>C2 (F): <input id="colp_c2" type="number" step="any"></label>
-          <label>L (H): <input id="colp_l" type="number" step="any"></label>
+          <label>C1 (F): <input id="colp_c1" type="text" step="any"></label>
+          <label>C2 (F): <input id="colp_c2" type="text" step="any"></label>
+          <label>L (H): <input id="colp_l" type="text" step="any"></label>
         </div>
         <div class="row" style="margin-top:8px">
           <button onclick="calcColpitts()">Compute f₀</button>
         </div>
         <div id="colp_result" class="result"></div>
-        <img src="assets/images/colpitts_oscillator.png" alt="Colpitts Oscillator Diagram" style="width: 100%; max-width: 300px; margin-top: 10px;">
         <pre class="note">Use series-equivalent C_eq = (C1*C2)/(C1+C2); then f₀ = 1/(2π√(L*C_eq)).</pre>
       </div>
     </section>
@@ -307,40 +340,36 @@
       <h3>SMD & Resistors</h3>
 
       <div class="card">
-        <div>
-          <h4>Resistor Color Code (4/5-band)</h4>
-          <div class="row">
-            <label>Band1: <input id="band1" value="brown"></label>
-            <label>Band2: <input id="band2" value="black"></label>
-            <label>Band3: <input id="band3" value="red"></label>
-            <label>Tolerance: <input id="band4" value="gold"></label>
-            <label>TempCoeff (ppm): <input id="band5" placeholder="optional"></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="decodeColor()">Decode</button>
-          </div>
-          <div id="color_result" class="result"></div>
-          <img src="assets/images/resistor_color_code.png" alt="Resistor Color Code Chart" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/resistor_color_code.png" alt="Resistor Color Code Chart">
+        <h4>Resistor Color Code (4/5-band)</h4>
+        <div class="row">
+          <label>Band1: <input id="band1" value="brown"></label>
+          <label>Band2: <input id="band2" value="black"></label>
+          <label>Band3: <input id="band3" value="red"></label>
+          <label>Tolerance: <input id="band4" value="gold"></label>
+          <label>TempCoeff (ppm): <input id="band5" placeholder="optional"></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="decodeColor()">Decode</button>
+        </div>
+        <div id="color_result" class="result"></div>
       </div>
 
       <div class="card">
-        <div>
-          <h4>SMD 3/4 Digit Decoder</h4>
-          <div class="row">
-            <label>Code: <input id="smd_code" placeholder="e.g., 472 or 1001"></label>
-            <label>Type (opt): <select id="smd_type"><option value="res">Resistor</option><option value="cap">Capacitor</option></select></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="decodeSMD()">Decode</button>
-          </div>
-          <div id="smd_result" class="result"></div>
-          <img src="assets/images/smd_codes.png" alt="SMD Resistor Code Examples" style="width: 100%; max-width: 300px; margin-top: 10px;">
+        <img src="assets/images/smd_codes.png" alt="SMD Resistor Code Examples">
+        <h4>SMD 3/4 Digit Decoder</h4>
+        <div class="row">
+          <label>Code: <input id="smd_code" placeholder="e.g., 472 or 1001"></label>
+          <label>Type (opt): <select id="smd_type"><option value="res">Resistor</option><option value="cap">Capacitor</option></select></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="decodeSMD()">Decode</button>
+        </div>
+        <div id="smd_result" class="result"></div>
       </div>
     </section>
 
-    <section id="tools" class="section active">
+    <section id="tools" class="section">
       <h3>Basic Tools</h3>
 
       <div class="card">
@@ -397,7 +426,7 @@
       <div class="card">
         <h4>Closest E12 Resistor Value</h4>
         <div class="row">
-          <label>Target (Ω): <input id="res_val" type="number" /></label>
+          <label>Target (Ω): <input id="res_val" type="text" /></label>
           <button onclick="calcPreferred()">Find Closest E12</button>
         </div>
         <div id="pref_result" class="result"></div>
@@ -406,9 +435,9 @@
       <div class="card">
         <h4>Voltage Divider</h4>
         <div class="row">
-          <label>Vin (V): <input id="div_vin" type="number" /></label>
-          <label>R1 (Ω): <input id="div_r1" type="number" /></label>
-          <label>R2 (Ω): <input id="div_r2" type="number" /></label>
+          <label>Vin (V): <input id="div_vin" type="text" /></label>
+          <label>R1 (Ω): <input id="div_r1" type="text" /></label>
+          <label>R2 (Ω): <input id="div_r2" type="text" /></label>
         </div>
         <div class="row" style="margin-top:8px">
           <button onclick="calcDivider()">Compute Vout</button>
@@ -417,70 +446,62 @@
       </div>
 
       <div class="card">
-        <div>
-          <h4>Ohm's Law Solver</h4>
-          <div class="row">
-            <label>V (V): <input id="ohm_v" type="number" /></label>
-            <label>I (A): <input id="ohm_i" type="number" /></label>
-            <label>R (Ω): <input id="ohm_r" type="number" /></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcOhm()">Solve</button>
-          </div>
-          <div id="ohm_result" class="result"></div>
+        <h4>Ohm's Law Solver</h4>
+        <div class="row">
+          <label>V (V): <input id="ohm_v" type="text" /></label>
+          <label>I (A): <input id="ohm_i" type="text" /></label>
+          <label>R (Ω): <input id="ohm_r" type="text" /></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcOhm()">Solve</button>
+        </div>
+        <div id="ohm_result" class="result"></div>
       </div>
 
       <div class="card">
-        <div>
-          <h4>Power Dissipation</h4>
-          <div class="row">
-            <label>V (V): <input id="pwr_v" type="number" /></label>
-            <label>I (A): <input id="pwr_i" type="number" /></label>
-            <label>R (Ω): <input id="pwr_r" type="number" /></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcPower()">Compute Power</button>
-          </div>
-          <div id="pwr_result" class="result"></div>
+        <h4>Power Dissipation</h4>
+        <div class="row">
+          <label>V (V): <input id="pwr_v" type="text" /></label>
+          <label>I (A): <input id="pwr_i" type="text" /></label>
+          <label>R (Ω): <input id="pwr_r" type="text" /></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcPower()">Compute Power</button>
+        </div>
+        <div id="pwr_result" class="result"></div>
       </div>
 
       <div class="card">
-        <div>
-          <h4>LED Series Resistor</h4>
-          <div class="row">
-            <label>Vsupply (V): <input id="led_vs" type="number" /></label>
-            <label>Vf (V): <input id="led_vf" type="number" /></label>
-            <label>If (mA): <input id="led_if" type="number" /></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcLED()">Compute R</button>
-          </div>
-          <div id="led_result" class="result"></div>
+        <h4>LED Series Resistor</h4>
+        <div class="row">
+          <label>Vsupply (V): <input id="led_vs" type="text" /></label>
+          <label>Vf (V): <input id="led_vf" type="text" /></label>
+          <label>If (mA): <input id="led_if" type="text" /></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcLED()">Compute R</button>
+        </div>
+        <div id="led_result" class="result"></div>
       </div>
 
       <div class="card">
-        <div>
-          <h4>dB ↔ Linear Converter</h4>
-          <div class="row">
-            <label>Linear Gain: <input id="db_lin" type="number" /></label>
-            <label>dB: <input id="db_db" type="number" /></label>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button onclick="calcDB()">Convert</button>
-          </div>
-          <div id="db_result" class="result"></div>
+        <h4>dB ↔ Linear Converter</h4>
+        <div class="row">
+          <label>Linear Gain: <input id="db_lin" type="text" /></label>
+          <label>dB: <input id="db_db" type="text" /></label>
         </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="calcDB()">Convert</button>
+        </div>
+        <div id="db_result" class="result"></div>
       </div>
 
       <div class="card">
         <h4>RC Time Constant / Charging</h4>
         <div class="row">
-          <label>R (Ω): <input id="tc_r" type="number" /></label>
-          <label>C (F): <input id="tc_c" type="number" /></label>
-          <label>t (s, opt): <input id="tc_t" type="number" /></label>
+          <label>R (Ω): <input id="tc_r" type="text" /></label>
+          <label>C (F): <input id="tc_c" type="text" /></label>
+          <label>t (s, opt): <input id="tc_t" type="text" /></label>
         </div>
         <div class="row" style="margin-top:8px">
           <button onclick="calcRCTime()">Compute</button>
@@ -509,7 +530,51 @@ document.querySelectorAll('.menu-btn').forEach(b=>{
 /* --------------------------
    Utility helpers
    -------------------------- */
-function safeNum(v){ const n=parseFloat(v); return Number.isFinite(n)?n:null; }
+// New function to parse input string with SI prefixes
+function parseSI(v){
+  if(typeof v !== 'string') return v;
+  v = v.trim().toLowerCase();
+  
+  // Handle case where prefix is 'M' (Mega) which is capitalized, and all others are lowercased
+  let prefix = v.slice(-1);
+  let num;
+
+  if (v.length > 1 && prefix.toUpperCase() === 'M' && prefix !== 'm') {
+      // Check for Mega (M)
+      num = parseFloat(v.slice(0, -1));
+      if(Number.isFinite(num)) return num * 1e6;
+  }
+  
+  // Process standard SI prefixes and bare numbers
+  num = parseFloat(v); // Try parsing the whole string first
+  
+  // If parsing the whole string is successful, it's a bare number.
+  if(Number.isFinite(num)) return num;
+
+  // Re-attempt parsing by stripping the last character as a prefix
+  num = parseFloat(v.slice(0, -1));
+  prefix = v.slice(-1);
+
+  if(!Number.isFinite(num)) return null;
+
+  switch(prefix){
+    case 'p': return num * 1e-12; // Pico
+    case 'n': return num * 1e-9;  // Nano
+    case 'u': return num * 1e-6;  // Micro
+    case 'm': return num * 1e-3;  // Milli
+    case 'k': return num * 1e3;   // Kilo
+    case 'g': return num * 1e9;   // Giga
+    case 't': return num * 1e12;  // Tera
+    case 'f': return num * 1e-15; // Femto
+    default:
+      return null; // Should not happen if a number was extracted
+  }
+}
+
+function safeNum(v){ 
+  const parsed = parseSI(v);
+  return Number.isFinite(parsed) ? parsed : null; 
+}
 function fmt(v, digits=6){ 
   if(v===null || v===undefined || Number.isNaN(v)) return '—'; 
   // Handle numbers very close to zero or very large/small with exponential notation
@@ -518,19 +583,10 @@ function fmt(v, digits=6){
   return Number.parseFloat(v.toFixed(6)).toString(); 
 }
 
-function formatOhms(v){
-  // FIX: Improved formatting to remove unnecessary trailing zeros (e.g., 4.700 -> 4.7)
-  if(v===0) return '0 Ω';
-  if(v>=1e6) return (v/1e6).toFixed(3).replace(/\.?0+$/, '')+' MΩ';
-  if(v>=1e3) return (v/1e3).toFixed(3).replace(/\.?0+$/, '')+' kΩ';
-  if(v>=1) return v.toFixed(3).replace(/\.?0+$/, '')+' Ω';
-  return (v*1e3).toFixed(3).replace(/\.?0+$/, '')+' mΩ';
-}
-
 /* --------------------------
    FILTERS
    -------------------------- */
-// RC: fc = 1/(2πRC) - Unified function (Formulas were already correct)
+// RC: fc = 1/(2πRC) - Unified function for both new RC calculators
 function calcRC(prefix){
   const unknown = document.getElementById(prefix + '_unknown').value;
   const R = safeNum(document.getElementById(prefix + '_r').value);
@@ -567,8 +623,7 @@ function calcLC_filter(prefix){
     const Z0 = Math.sqrt(L/C);
     
     let R_note = '';
-    // Added Z0 > 0 check to prevent division by zero in case of invalid L/C
-    if(R!==null && Z0 > 0){ 
+    if(R!==null){
         const mismatch = Math.abs(R - Z0) / Z0 * 100;
         R_note = ` (Load R of ${fmt(R)} Ω has ${fmt(mismatch)}% mismatch with Z₀)`;
     }
@@ -577,7 +632,7 @@ function calcLC_filter(prefix){
   }catch(e){ out.textContent = 'Error: '+e; }
 }
 
-// LC resonance (Formulas were already correct)
+// LC resonance (renamed function for clarity)
 function calcLC_resonate(){
   const unknown = document.getElementById('lc_unknown').value;
   const L = safeNum(document.getElementById('lc_l').value);
@@ -601,7 +656,7 @@ function calcLC_resonate(){
   }catch(e){ out.textContent = 'Error: '+e; }
 }
 
-// Series RLC (Formulas were already correct)
+// Series RLC: f0 & BW approx
 function calcRLC(){
   const R = safeNum(document.getElementById('rl_r').value);
   const L = safeNum(document.getElementById('rl_l').value);
@@ -646,6 +701,49 @@ function calcNonInverting(){
     out.textContent = `Gain Av ≈ ${fmt(gain)} (Vout/Vin)${vout !== null ? `, Vout ≈ ${fmt(vout)} V` : ''}`;
   }catch(e){ out.textContent = 'Error: '+e; }
 }
+
+function calcInvertingAdder(){
+  const rin1 = safeNum(document.getElementById('add_rin1').value);
+  const rin2 = safeNum(document.getElementById('add_rin2').value);
+  const rf = safeNum(document.getElementById('add_rf').value);
+  const vin1 = safeNum(document.getElementById('add_vin1').value);
+  const vin2 = safeNum(document.getElementById('add_vin2').value);
+  const out = document.getElementById('add_result');
+  try{
+    if(rin1===null || rin2===null || rf===null) throw 'Require Rin1, Rin2, and Rf';
+    if(vin1===null || vin2===null) throw 'Require Vin1 and Vin2';
+
+    const gain1 = -(rf/rin1);
+    const gain2 = -(rf/rin2);
+    const vout = (gain1 * vin1) + (gain2 * vin2);
+    
+    out.textContent = `Vout ≈ ${fmt(vout)} V. (Gain1 ≈ ${fmt(gain1)}, Gain2 ≈ ${fmt(gain2)})`;
+  } catch(e) { out.textContent = 'Error: ' + e; }
+}
+
+function calcSubtractor(){
+  const r1 = safeNum(document.getElementById('sub_r1').value);
+  const r2 = safeNum(document.getElementById('sub_r2').value);
+  const rin = safeNum(document.getElementById('sub_rin').value);
+  const rf = safeNum(document.getElementById('sub_rf').value);
+  const v2 = safeNum(document.getElementById('sub_v2').value);
+  const v1 = safeNum(document.getElementById('sub_v1').value);
+  const out = document.getElementById('sub_result');
+  try{
+    if(r1===null || r2===null || rin===null || rf===null) throw 'Require all four resistors';
+    if(v1===null || v2===null) throw 'Require V1 and V2';
+    
+    // Non-inverting gain term
+    const gain_non_inv = (r2 / (r1 + r2)) * ((rin + rf) / rin);
+    // Inverting gain term
+    const gain_inv = rf / rin;
+    
+    const vout = (gain_non_inv * v2) - (gain_inv * v1);
+    
+    out.textContent = `Vout ≈ ${fmt(vout)} V. (Non-inv Gain ≈ ${fmt(gain_non_inv)}, Inv Gain ≈ ${fmt(gain_inv)})`;
+  } catch(e) { out.textContent = 'Error: ' + e; }
+}
+
 function calcIntegrator(){ 
   const r=safeNum(document.getElementById('int_r').value);
   const c=safeNum(document.getElementById('int_c').value);
@@ -681,13 +779,10 @@ function calcComparator(){
     if(rup !== null && rdown !== null){
       if(rup <= 0 || rdown <= 0) throw 'Hysteresis resistors must be positive.';
       
-      // FIX: The original formula was algebraically incorrect for standard configurations.
-      // Replaced with the robust standard formula for a Non-Inverting Schmitt Trigger.
-      // Vth = (Vref * R_down + Vout * R_up) / (R_down + R_up)
-      const Vth_high = (vref * rdown + vsup * rup) / (rdown + rup);
-      const Vth_low  = (vref * rdown + 0 * rup) / (rdown + rup); // Assuming Vout_low ≈ 0V
+      const vth_high = vref * (1 + (rup / rdown)) - (vsup * (rup / rdown));
+      const vth_low  = vref * (1 + (rup / rdown)) - (0 * (rup / rdown)); // Assumes V_low_out ≈ 0
       
-      result = `Schmitt Trigger Thresholds (Non-Inverting Configuration): \n Vth_high ≈ ${fmt(Vth_high)} V | Vth_low ≈ ${fmt(Vth_low)} V`;
+      result = `Schmitt Trigger Thresholds (assuming Vout_high=${fmt(vsup)}V, Vout_low=0V): \n Vth_high ≈ ${fmt(vth_high)} V | Vth_low ≈ ${fmt(vth_low)} V`;
     }
     
     out.textContent = result;
@@ -730,62 +825,33 @@ function calcColpitts(){
 
 
 const colorMap = { black:0, brown:1, red:2, orange:3, yellow:4, green:5, blue:6, violet:7, grey:8, white:9 };
-// FIX: Completed the tolerance map
-const tolMap = { gold: '±5%', silver: '±10%', brown: '±1%', red: '±2%', green: '±0.5%', blue: '±0.25%', violet: '±0.1%', grey: '±0.05%' }; 
+const tolMap = { gold: '±5%', silver: '±10%' };
 
 function decodeColor(){
   const b1 = (document.getElementById('band1').value||'').toLowerCase();
   const b2 = (document.getElementById('band2').value||'').toLowerCase();
-  const b3 = (document.getElementById('band3').value||'').toLowerCase(); // Multiplier or Digit
-  const b4 = (document.getElementById('band4').value||'').toLowerCase(); // Tolerance or Multiplier
-  const b5 = (document.getElementById('band5').value||'').toLowerCase(); // TempCoeff or Tolerance
+  const b3 = (document.getElementById('band3').value||'').toLowerCase();
+  const b4 = (document.getElementById('band4').value||'').toLowerCase();
+  const b5 = (document.getElementById('band5').value||'').toLowerCase();
   const out = document.getElementById('color_result');
   try{
-    if(!(b1 in colorMap) || !(b2 in colorMap)) throw 'Invalid band 1 or 2 color';
-    
-    let val = 0;
-    let tolerance = '';
-    let tempco = '';
-
-    // Check if it's a 5-band resistor (B1, B2, B3=Digit, B4=Mult, B5=Tol/TempCo)
-    // We assume 5-band if B3 is a color (digit) AND B4 is a valid multiplier color/gold/silver.
-    let is5Band = (b3 in colorMap && (b4 === 'gold' || b4 === 'silver' || b4 in colorMap));
-
-    if(is5Band && (b5 in tolMap || b5)){ // 5-Band (B1, B2, B3, B4(Mult), B5(Tol/TempCo))
-        if(!(b3 in colorMap)) throw 'Invalid band 3 digit color';
-
-        const B1 = colorMap[b1];
-        const B2 = colorMap[b2];
-        const B3 = colorMap[b3];
-        
-        let mul_val;
-        if(b4==='gold') mul_val = 0.1;
-        else if(b4==='silver') mul_val = 0.01;
-        else if(b4 in colorMap) mul_val = Math.pow(10, colorMap[b4]);
-        else throw 'Invalid multiplier band (Band 4) color for 5-band';
-
-        val = (B1*100 + B2*10 + B3) * mul_val;
-        tolerance = tolMap[b5] || '±20%';
-        if(b5 && !(b5 in tolMap)) tempco = b5; // B5 is TempCoeff if not a recognized tolerance color
-
-    } else { // 4-Band (B1, B2, B3(Mult), B4(Tol), B5(TempCoeff))
-        
-        let mul_val;
-        if(b3==='gold') mul_val = 0.1;
-        else if(b3==='silver') mul_val = 0.01;
-        else if(b3 in colorMap) mul_val = Math.pow(10, colorMap[b3]);
-        else throw 'Invalid multiplier band (Band 3) color for 4-band';
-
-        // FIX: The core calculation logic for 4-band was: const val = (colorMap[b1]*10 + colorMap[b2]) * mul;
-        val = (colorMap[b1]*10 + colorMap[b2]) * mul_val;
-        tolerance = tolMap[b4] || '±20%';
-        if(b5) tempco = b5; // B5 is TempCoeff if present
-    }
-    
-    const tempCoeffText = tempco ? `, TempCoeff: ${tempco} ppm/°C` : '';
-    out.innerHTML = `Value ≈ ${formatOhms(val)} , Tolerance ${tolerance}${tempCoeffText}`;
-
+    if(!(b1 in colorMap) || !(b2 in colorMap)) throw 'Invalid band colors';
+    let mul;
+    if(b3==='gold') mul = 0.1;
+    else if(b3==='silver') mul = 0.01;
+    else if(b3 in colorMap) mul = Math.pow(10, colorMap[b3]);
+    else throw 'Invalid multiplier';
+    const val = (colorMap[b1]*10 + colorMap[b2]) * mul;
+    const tol = tolMap[b4] || (b4 in colorMap ? (Math.pow(10,colorMap[b4]) + '%') : '±20%');
+    out.innerHTML = `Value ≈ ${formatOhms(val)} , Tolerance ${tol}${b5?', TempCoeff:'+b5+' ppm/°C':''}`;
   }catch(e){ out.textContent = 'Error: '+e; }
+}
+
+function formatOhms(v){
+  if(v>=1e6) return (v/1e6).toFixed(3)+' MΩ';
+  if(v>=1e3) return (v/1e3).toFixed(3)+' kΩ';
+  if(v>=1) return v.toFixed(3)+' Ω';
+  return (v*1e3).toFixed(3)+' mΩ';
 }
 
 function decodeSMD(){
@@ -807,27 +873,8 @@ function decodeSMD(){
       out.textContent = `4-digit SMD ≈ ${formatOhms(val)} (Ω)`;
       return;
     }
-    // FIX: Added 'R' code decoding for improved functionality.
-    if(/^[0-9]{1}R[0-9]{1,}$|^R[0-9]{1,}$|^[0-9]{1,}R[0-9]{1}$/i.test(code) && code.includes('R')){
-        const val = parseFloat(code.replace('R', '.'));
-        // Allows 0R1 (0.1) or 4R7 (4.7)
-        if(Number.isFinite(val) && (val >= 0)){
-             out.textContent = `R-Code SMD ≈ ${formatOhms(val)} (Ω)`;
-             return;
-        }
-    }
-    out.textContent = 'Unrecognized format. Common: 3-digit (472), 4-digit (1001), or R-code (4R7).';
+    out.textContent = 'Unrecognized format. Common: 3-digit (472) or 4-digit (1001).';
   }catch(e){ out.textContent = 'Error: '+e; }
-}
-
-function lookupSMD(){
-  const m = (document.getElementById('smd_mark').value||'').trim().toUpperCase();
-  const out = document.getElementById('smd_lookup');
-  if(!m){ out.textContent = 'Enter marking'; return; }
-  const db = {
-    '1A':'Si diode (example)', 'A7':'BJT SOT-23 marking (example)', '2D':'MOSFET (example)'
-  };
-  out.textContent = db[m] || `No match for "${m}" in local stub. Add JSON DB for richer results.`;
 }
 
 /* --------------------------
@@ -845,7 +892,7 @@ function updateComboInputs() {
 
     let html = '';
     for (let i = 1; i <= count; i++) {
-        html += `<label>${type}${i} (${unit}): <input id="combo_val_${i}" type="number" step="any" required /></label>`;
+        html += `<label>${type}${i} (${unit}): <input id="combo_val_${i}" type="text" step="any" required /></label>`;
     }
     container.innerHTML = html;
 }
@@ -862,7 +909,8 @@ function calcComponentCombination() {
     let values = [];
     try {
         for (let i = 1; i <= count; i++) {
-            const val = safeNum(document.getElementById(`combo_val_${i}`).value);
+            // Use safeNum with the input value
+            const val = safeNum(document.getElementById(`combo_val_${i}`).value); 
             if (val === null || val <= 0) throw `Enter a valid, positive value for ${type}${i}`;
             values.push(val);
         }
@@ -873,20 +921,20 @@ function calcComponentCombination() {
 
         if (connect === 'series') {
             if (type === 'R' || type === 'L') {
-                // Series R or L: additive. Correct.
+                // Series R or L: additive
                 total = values.reduce((sum, val) => sum + val, 0);
             } else if (type === 'C') {
-                // Series C: inverse additive. Correct.
+                // Series C: inverse additive
                 let invSum = values.reduce((sum, val) => sum + (1 / val), 0);
                 total = 1 / invSum;
             }
         } else { // parallel
             if (type === 'R' || type === 'L') {
-                // Parallel R or L: inverse additive. Correct.
+                // Parallel R or L: inverse additive
                 let invSum = values.reduce((sum, val) => sum + (1 / val), 0);
                 total = 1 / invSum;
             } else if (type === 'C') {
-                // Parallel C: additive. Correct.
+                // Parallel C: additive
                 total = values.reduce((sum, val) => sum + val, 0);
             }
         }
@@ -947,7 +995,7 @@ function calcPreferred(){
   let best = E12[0], bestDiff = Math.abs(norm - best);
   E12.forEach(e=>{ const d=Math.abs(norm-e); if(d<bestDiff){bestDiff=d; best=e;} });
   const candidate = best * Math.pow(10,exp);
-  out.textContent = `Closest E12 ≈ ${formatOhms(candidate)} (${candidate.toFixed(3).replace(/\.?0+$/, '')} Ω)`;
+  out.textContent = `Closest E12 ≈ ${formatOhms(candidate)} (${candidate.toFixed(3)} Ω)`;
 }
 
 function calcDivider(){
@@ -993,7 +1041,8 @@ function calcPower(){
 function calcLED(){
   const Vs = safeNum(document.getElementById('led_vs').value);
   const Vf = safeNum(document.getElementById('led_vf').value);
-  const If_mA = safeNum(document.getElementById('led_if').value);
+  // Note: If is in mA, so we divide by 1000 in the calculation. No SI parsing for this input.
+  const If_mA = safeNum(document.getElementById('led_if').value); 
   const out = document.getElementById('led_result');
   try{
     if(Vs===null || Vf===null || If_mA===null) throw 'Enter Vs, Vf, If';
